@@ -1,0 +1,386 @@
+(function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+var config_1 = require("./config");
+var ResultTableManager = /** @class */ (function () {
+    function ResultTableManager(table) {
+        this.pageSize = 5;
+        this.curPage = 1;
+        this.allItems = [];
+        this.table = table;
+        this.updateFromBean();
+        this.renderTable();
+        this.updatePaginationButtons();
+    }
+    ResultTableManager.prototype.getItems = function () {
+        return this.allItems;
+    };
+    ResultTableManager.prototype.nextPage = function () {
+        if (this.curPage < this.getTotalPages())
+            this.curPage++;
+        this.renderTable();
+        this.updatePaginationButtons();
+    };
+    ResultTableManager.prototype.clearTable = function () {
+        this.allItems = [];
+        $.ajax({
+            url: config_1.default.path + "action=clear",
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response.error != null) {
+                    alert("Ответ не получен");
+                    console.log(response);
+                    return;
+                }
+            },
+        });
+        this.renderTable();
+        this.updatePaginationButtons();
+    };
+    ResultTableManager.prototype.previousPage = function () {
+        if (this.curPage > 1)
+            this.curPage--;
+        this.renderTable();
+        this.updatePaginationButtons();
+    };
+    ResultTableManager.prototype.getTotalPages = function () {
+        return Math.ceil(this.allItems.length / this.pageSize);
+    };
+    ResultTableManager.prototype.addData = function (data) {
+        this.allItems.push(data);
+        this.curPage = this.getTotalPages();
+        this.renderTable();
+        this.updatePaginationButtons();
+    };
+    ResultTableManager.prototype.getCurrentPageData = function () {
+        var startIndex = (this.curPage - 1) * this.pageSize;
+        var endIndex = startIndex + this.pageSize;
+        return this.allItems.slice(startIndex, endIndex);
+    };
+    ResultTableManager.prototype.updateFromBean = function () {
+        var tbody = this.table.querySelector('#result-tbody');
+        if (!tbody)
+            return;
+        var rows = tbody.querySelectorAll('tr');
+        var items = [].map.call(rows, function (row) {
+            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
+            var cells = row.querySelectorAll('td');
+            return {
+                x: (_c = (_b = (_a = cells[0]) === null || _a === void 0 ? void 0 : _a.textContent) === null || _b === void 0 ? void 0 : _b.trim()) !== null && _c !== void 0 ? _c : '',
+                y: (_f = (_e = (_d = cells[1]) === null || _d === void 0 ? void 0 : _d.textContent) === null || _e === void 0 ? void 0 : _e.trim()) !== null && _f !== void 0 ? _f : '',
+                r: (_j = (_h = (_g = cells[2]) === null || _g === void 0 ? void 0 : _g.textContent) === null || _h === void 0 ? void 0 : _h.trim()) !== null && _j !== void 0 ? _j : '',
+                hit: ((_l = (_k = cells[3]) === null || _k === void 0 ? void 0 : _k.textContent) === null || _l === void 0 ? void 0 : _l.trim().toLowerCase()) === 'да',
+                now: (_p = (_o = (_m = cells[4]) === null || _m === void 0 ? void 0 : _m.textContent) === null || _o === void 0 ? void 0 : _o.trim()) !== null && _p !== void 0 ? _p : ''
+            };
+        });
+        this.allItems = items;
+        tbody.innerHTML = '';
+    };
+    ResultTableManager.prototype.renderTable = function () {
+        var tbody = this.table.querySelector('#result-tbody');
+        tbody.innerHTML = '';
+        var currentData = this.getCurrentPageData().sort(function (a, b) {
+            var dateA = new Date(a.now);
+            var dateB = new Date(b.now);
+            return dateA.getTime() - dateB.getTime();
+        });
+        currentData.forEach(function (item) {
+            var row = tbody.insertRow();
+            row.insertCell(0).textContent = item.x;
+            row.insertCell(1).textContent = item.y;
+            row.insertCell(2).textContent = item.r;
+            row.insertCell(3).textContent = item.hit ? 'Да' : 'Нет';
+            row.insertCell(4).textContent = item.now;
+        });
+    };
+    ResultTableManager.prototype.updatePaginationButtons = function () {
+        var totalPages = this.getTotalPages();
+        var prevBtn = $("#prev-btn");
+        var nextBtn = $("#next-btn");
+        var clearBtn = $("#clear-btn");
+        if (this.curPage <= 1 || totalPages === 0) {
+            prevBtn.prop('disabled', true);
+            prevBtn.addClass("disabled");
+        }
+        else {
+            prevBtn.prop('disabled', false);
+            prevBtn.removeClass("disabled");
+        }
+        if (this.curPage >= totalPages || totalPages === 0) {
+            nextBtn.prop('disabled', true);
+            nextBtn.addClass("disabled");
+        }
+        else {
+            nextBtn.prop('disabled', false);
+            nextBtn.removeClass("disabled");
+        }
+        if (this.allItems.length === 0) {
+            clearBtn.prop("disabled", true);
+            clearBtn.addClass("disabled");
+        }
+        else {
+            clearBtn.prop("disabled", false);
+            clearBtn.removeClass("disabled");
+        }
+    };
+    return ResultTableManager;
+}());
+exports.default = ResultTableManager;
+
+},{"./config":4}],2:[function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+var SvgManager = /** @class */ (function () {
+    function SvgManager(dataManager, resultTableManager) {
+        this.dataManager = dataManager;
+        this.resultTableManager = resultTableManager;
+    }
+    SvgManager.prototype.drawTempPoint = function () {
+        if (!this.dataManager.isValid()) {
+            return;
+        }
+        var svgCenterX = 250;
+        var svgCenterY = 250;
+        var coordinateX = svgCenterX + parseFloat(this.dataManager.x) / parseFloat(this.dataManager.r) * 100;
+        var coordinateY = svgCenterY - parseFloat(this.dataManager.y) / parseFloat(this.dataManager.r) * 100;
+        var point = $("#pointer");
+        point.attr('cx', "" + coordinateX);
+        point.attr('cy', "" + coordinateY);
+        point.attr('visibility', 'visible');
+    };
+    SvgManager.prototype.initializeSvgClick = function () {
+        var _this = this;
+        $("svg").on("click", function (event) {
+            if (!_this.dataManager.r) {
+                alert("Сначала выберите значение R");
+                return;
+            }
+            var svg = event.currentTarget;
+            var rect = svg.getBoundingClientRect();
+            var svgX = event.clientX - rect.left;
+            var svgY = event.clientY - rect.top;
+            var svgCenterX = 250;
+            var svgCenterY = 250;
+            var scale = 100;
+            var mathX = (svgX - svgCenterX) / scale * parseFloat(_this.dataManager.r);
+            var mathY = (svgCenterY - svgY) / scale * parseFloat(_this.dataManager.r);
+            _this.dataManager.x = mathX.toString();
+            _this.dataManager.y = mathY.toString();
+            _this.drawTempPoint();
+        });
+    };
+    SvgManager.prototype.drawPoint = function (x, y, r, result) {
+        var svgCenterX = 250;
+        var svgCenterY = 250;
+        var coordinateX = svgCenterX + parseFloat(x) / parseFloat(r) * 100;
+        var coordinateY = svgCenterY - parseFloat(y) / parseFloat(r) * 100;
+        var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", coordinateX.toString());
+        circle.setAttribute("cy", coordinateY.toString());
+        circle.setAttribute("r", "3");
+        var success = result ? "pointer__success" : "pointer__failure";
+        circle.setAttribute("class", success);
+        $("svg").append(circle);
+    };
+    SvgManager.prototype.initializePointsDrawOnStart = function () {
+        var _this = this;
+        jQuery(function () {
+            _this.redrawPoints();
+        });
+    };
+    SvgManager.prototype.redrawPoints = function () {
+        var _this = this;
+        var items = this.resultTableManager.getItems();
+        items.forEach(function (item) {
+            _this.drawPoint(item.x, item.y, item.r, item.hit);
+        });
+    };
+    SvgManager.prototype.clearPoints = function () {
+        $(".pointer__success, .pointer__failure").remove();
+    };
+    return SvgManager;
+}());
+exports.default = SvgManager;
+
+},{}],3:[function(require,module,exports){
+"use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+var config_1 = require("./config");
+var App = /** @class */ (function () {
+    function App(tableManager, dataManager, svgManager) {
+        this.tableManager = tableManager;
+        this.dataManager = dataManager;
+        this.svgManager = svgManager;
+    }
+    App.prototype.initializeListeners = function () {
+        this.initializeInputButtons();
+        this.initializePointDrawing();
+        this.initializeTableButtons();
+        this.initializeInputButtonsSelection();
+        this.initializeServerRequesting();
+        this.svgManager.initializeSvgClick();
+        this.svgManager.initializePointsDrawOnStart();
+    };
+    App.prototype.initializeInputButtons = function () {
+        var _this = this;
+        $("input[name=Y-input]").on("input", function (event) {
+            _this.dataManager.y = $(event.target).val();
+        });
+        $("input[name=X-button]").on("click", function (event) {
+            _this.dataManager.x = $(event.target).val();
+        });
+        $("input[name=R-radio]").on("click", function (event) {
+            _this.dataManager.r = $(event.target).val();
+        });
+    };
+    App.prototype.initializePointDrawing = function () {
+        var _this = this;
+        $("input[name=X-button]").on("click", function () { return _this.svgManager.drawTempPoint(); });
+        $("input[name=R-button]").on("click", function () { return _this.svgManager.drawTempPoint(); });
+        $("input[name=Y-input]").on("input", function () { return _this.svgManager.drawTempPoint(); });
+    };
+    App.prototype.initializeTableButtons = function () {
+        var _this = this;
+        $("#prev-btn").on("click", function () { return _this.tableManager.previousPage(); });
+        $("#next-btn").on("click", function () { return _this.tableManager.nextPage(); });
+        $("#clear-btn").on("click", function () {
+            _this.tableManager.clearTable();
+            _this.svgManager.clearPoints();
+        });
+    };
+    App.prototype.initializeInputButtonsSelection = function () {
+        var _this = this;
+        $("input[name=X-button]").on("click", function (event) {
+            if ($(event.target).hasClass("selected")) {
+                $(event.target).removeClass("selected");
+                _this.dataManager.x = null;
+            }
+            else {
+                $("input[name=X-button]").removeClass("selected");
+                $(event.target).addClass("selected");
+            }
+        });
+        $("input[name=R-button]").on("click", function (event) {
+            if ($(event.target).hasClass("selected")) {
+                $(event.target).removeClass("selected");
+                _this.dataManager.r = null;
+            }
+            else {
+                $("input[name=R-button]").removeClass("selected");
+                $(event.target).addClass("selected");
+            }
+        });
+    };
+    App.prototype.initializeServerRequesting = function () {
+        var _this = this;
+        $("input[name=check-button]").on("click", function () {
+            if (!_this.dataManager.isValid()) {
+                alert("Некорректные данные");
+                return;
+            }
+            var data = _this.dataManager.getData();
+            data["action"] = "submit";
+            $.ajax({
+                url: config_1.default.path + $.param(data),
+                type: "GET",
+                dataType: "json",
+                success: function (response) {
+                    console.log(response);
+                    if (response.statusCode !== 200) {
+                        alert(response.error);
+                        return;
+                    }
+                    var rowData = __assign(__assign({}, data), { hit: response.result, now: response.now });
+                    _this.tableManager.addData(rowData);
+                    _this.svgManager.drawPoint(data.x, data.y, data.r, response.result);
+                },
+                error: function (response) {
+                    console.log(response);
+                    alert(response.responseJSON.error);
+                }
+            });
+        });
+    };
+    return App;
+}());
+exports.default = App;
+
+},{"./config":4}],4:[function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.default = {
+    path: '/server?'
+};
+
+},{}],5:[function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+var DataManager = /** @class */ (function () {
+    function DataManager() {
+    }
+    Object.defineProperty(DataManager.prototype, "r", {
+        get: function () {
+            return this._r;
+        },
+        set: function (value) {
+            this._r = value;
+        },
+        enumerable: false,
+        configurable: true
+    });
+    Object.defineProperty(DataManager.prototype, "x", {
+        get: function () {
+            return this._x;
+        },
+        set: function (value) {
+            this._x = value;
+        },
+        enumerable: false,
+        configurable: true
+    });
+    Object.defineProperty(DataManager.prototype, "y", {
+        get: function () {
+            return this._y;
+        },
+        set: function (value) {
+            this._y = value;
+        },
+        enumerable: false,
+        configurable: true
+    });
+    DataManager.prototype.getData = function () {
+        return { x: this.x, y: this.y, r: this.r };
+    };
+    DataManager.prototype.isValid = function () {
+        return this.x !== null && this.r !== null && this.y != null && this.y != "";
+    };
+    return DataManager;
+}());
+exports.default = DataManager;
+
+},{}],6:[function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+var app_1 = require("./app");
+var dataManager_1 = require("./dataManager");
+var ResultTableManager_1 = require("./ResultTableManager");
+var SvgManager_1 = require("./SvgManager");
+var dataManager = new dataManager_1.default();
+var table = document.getElementById("result-table");
+var tableManager = new ResultTableManager_1.default(table);
+var svgManager = new SvgManager_1.default(dataManager, tableManager);
+new app_1.default(tableManager, dataManager, svgManager).initializeListeners();
+
+},{"./ResultTableManager":1,"./SvgManager":2,"./app":3,"./dataManager":5}]},{},[6]);

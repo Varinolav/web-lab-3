@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<f:view>
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Лабораторная №2</title>
+
+        <!-- Enterprise-grade typography -->
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+              rel="stylesheet"></link>
+        <h:outputStylesheet name="style.css"/>
+        <h:outputScript src="jquery.min.js"></h:outputScript>
+        <h:outputScript src="bundle.js"></h:outputScript>
+    </head>
+    <body>
+    <div class="wrap">
+        <header class="header">
+            <div class="header__top">
+                <h1>Лабораторная работа №2</h1>
+                <span class="badge">Вариант&nbsp;1705</span>
+            </div>
+            <p class="subtitle">Павленко Иван Дмитриевич · P3217</p>
+        </header>
+
+        <h:form id="pointForm">
+            <main class="content">
+                <!-- GRAPH -->
+                <section class="graph card" aria-label="График">
+                    <div class="graph__frame">
+                        <svg width="500" height="500" xmlns="http://www.w3.org/2000/svg" role="img"
+                             aria-label="Система координат">
+                            <defs>
+                                <linearGradient id="gradArea" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#60a5fa"></stop>
+                                    <stop offset="100%" stop-color="#22d3ee"></stop>
+                                </linearGradient>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="currentColor"></polygon>
+                                </marker>
+                                <mask id="cutMask" maskUnits="userSpaceOnUse">
+                                    <rect x="0" y="0" width="600" height="500" fill="black"></rect>
+                                    <ellipse cx="250" cy="250" rx="100" ry="50" fill="white"></ellipse>
+
+                                    <g fill="black">
+                                        <circle cx="235" cy="298" r="15"></circle>
+                                        <circle cx="265" cy="298" r="15"></circle>
+                                        <circle cx="285" cy="295" r="18"></circle>
+                                        <circle cx="215" cy="295" r="18"></circle>
+
+                                        <circle cx="285" cy="205" r="20"></circle>
+                                        <circle cx="215" cy="205" r="20"></circle>
+
+                                        <circle cx="250" cy="200" r="10"></circle>
+                                    </g>
+                                </mask>
+                            </defs>
+
+                            <ellipse cx="250" cy="250" rx="100" ry="50"
+                                     fill="url(#gradArea)" fill-opacity="0.3"
+                                     stroke="currentColor" stroke-width="2"
+                                     mask="url(#cutMask)"></ellipse>
+
+                            <line x1="50" y1="250" x2="500" y2="250" stroke-width="2" marker-end="url(#arrowhead)"></line>
+                            <line x1="250" y1="450" x2="250" y2="50" stroke-width="2" marker-end="url(#arrowhead)"></line>
+
+                            <text x="510" y="255" font-size="16">x</text>
+                            <text x="255" y="40" font-size="16">y</text>
+
+                            <text x="345" y="270" font-size="14">R</text>
+                            <text x="260" y="155" font-size="14">R</text>
+
+                            <text x="140" y="270" font-size="14">-R</text>
+                            <text x="260" y="365" font-size="14">-R</text>
+
+                            <text x="295" y="270" font-size="14">R/2</text>
+                            <text x="260" y="205" font-size="14">R/2</text>
+                            <text x="190" y="270" font-size="14">-R/2</text>
+                            <text x="260" y="315" font-size="14">-R/2</text>
+
+                            <!-- Ticks -->
+                            <line x1="150" y1="245" x2="150" y2="255" stroke-width="2"></line>
+                            <line x1="200" y1="245" x2="200" y2="255" stroke-width="2"></line>
+                            <line x1="300" y1="245" x2="300" y2="255" stroke-width="2"></line>
+                            <line x1="350" y1="245" x2="350" y2="255" stroke-width="2"></line>
+
+                            <line x1="245" y1="150" x2="255" y2="150" stroke-width="2"></line>
+                            <line x1="245" y1="200" x2="255" y2="200" stroke-width="2"></line>
+                            <line x1="245" y1="300" x2="255" y2="300" stroke-width="2"></line>
+                            <line x1="245" y1="350" x2="255" y2="350" stroke-width="2"></line>
+
+                            <circle id="pointer" r="3" cx="150" cy="150" visibility="hidden"></circle>
+                        </svg>
+                    </div>
+                </section>
+
+                <!-- CONTROLS -->
+                <aside class="controls card" aria-label="Форма ввода">
+                    <div class="section-title">Параметры</div>
+
+                    <div class="field">
+                        <div class="label"><strong>X</strong></div>
+                        <div class="buttons-group">
+                            <h:commandButton value="-5" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="-5"/>
+                            </h:commandButton>
+                            <h:commandButton value="-4" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="-4"/>
+                            </h:commandButton>
+                            <h:commandButton value="-3" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="-3"/>
+                            </h:commandButton>
+                            <h:commandButton value="-2" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="-2"/>
+                            </h:commandButton>
+                            <h:commandButton value="-1" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="-1"/>
+                            </h:commandButton>
+                            <h:commandButton value="0" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="0"/>
+                            </h:commandButton>
+                            <h:commandButton value="1" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="1"/>
+                            </h:commandButton>
+                            <h:commandButton value="2" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="2"/>
+                            </h:commandButton>
+                            <h:commandButton value="3" action="#{pointBean.setX}" styleClass="input-btn">
+                                <f:param name="xValue" value="3"/>
+                            </h:commandButton>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="label"><strong>Y</strong></div>
+                        <div class="input-wrap">
+                            <h:inputText id="y-input" value="#{pointBean.y}"
+                                         styleClass="y-input"
+                                         placeholder="От -3 до 5"
+                                         validator="#{pointBean.validateY}"/>
+                            <h:message for="y-input" styleClass="error-message"/>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="label"><strong>R</strong></div>
+                        <div class="radio-group">
+                            <h:selectOneRadio id="r-radio" value="#{pointBean.r}" styleClass="input-radio">
+                                <f:selectItem itemValue="1" itemLabel="1"/>
+                                <f:selectItem itemValue="2" itemLabel="2"/>
+                                <f:selectItem itemValue="3" itemLabel="3"/>
+                                <f:selectItem itemValue="4" itemLabel="4"/>
+                                <f:selectItem itemValue="5" itemLabel="5"/>
+                            </h:selectOneRadio>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <h:commandButton value="Проверить" action="#{pointBean.checkPoint}"
+                                         styleClass="check-btn"/>
+                    </div>
+                </aside>
+            </main>
+
+            <!-- RESULTS -->
+            <section class="results card" aria-label="Результаты">
+                <h:dataTable value="#{pointBean.points}" var="point"
+                             styleClass="result-table" id="result-table">
+                    <h:column>
+                        <f:facet name="header">X</f:facet>
+                        #{point.x}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Y</f:facet>
+                        #{point.y}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">R</f:facet>
+                        #{point.r}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Попал?</f:facet>
+                        #{point.hit ? 'Да' : 'Нет'}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Время</f:facet>
+                        #{point.time}
+                    </h:column>
+                </h:dataTable>
+
+                <div class="pagination">
+                    <h:commandButton id="prev-btn" value="Предыдущая"
+                                     action="#{pointBean.previousPage}"
+                                     styleClass="pagination-btn #{pointBean.firstPage ? 'disabled' : ''}"
+                                     disabled="#{pointBean.firstPage}"/>
+                    <h:commandButton id="next-btn" value="Следующая"
+                                     action="#{pointBean.nextPage}"
+                                     styleClass="pagination-btn #{pointBean.lastPage ? 'disabled' : ''}"
+                                     disabled="#{pointBean.lastPage}"/>
+                    <h:commandButton id="clear-btn" value="Очистить"
+                                     action="#{pointBean.clearPoints}"
+                                     styleClass="pagination-btn"/>
+                </div>
+            </section>
+        </h:form>
+    </div>
+    </body>
+</f:view>
+</html>
