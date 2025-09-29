@@ -89,9 +89,16 @@ body {
 .header__top {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
     flex-wrap: wrap;
     margin-bottom: 6px;
+}
+
+.header__left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
 }
 
 .header h1 {

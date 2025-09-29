@@ -41,6 +41,8 @@
           <element id="library" level="project" name="Gradle: org.eclipse.angus:angus-activation:2.0.0" />
           <element id="library" level="project" name="Gradle: org.glassfish.jaxb:txw2:4.0.2" />
           <element id="library" level="project" name="Gradle: com.sun.istack:istack-commons-runtime:4.1.1" />
+          <element id="library" level="project" name="Gradle: org.postgresql:postgresql:42.7.7" />
+          <element id="library" level="project" name="Gradle: org.checkerframework:checker-qual:3.49.3" />
         </element>
       </element>
     </root>

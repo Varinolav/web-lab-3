@@ -52,15 +52,8 @@ var SvgManager = /** @class */ (function () {
         circle.setAttribute("class", success);
         $("svg").append(circle);
     };
-    SvgManager.prototype.initializePointsDrawOnStart = function () {
+    SvgManager.prototype.redrawPoints = function (items) {
         var _this = this;
-        jQuery(function () {
-            _this.redrawPoints();
-        });
-    };
-    SvgManager.prototype.redrawPoints = function () {
-        var _this = this;
-        var items = this.resultTableManager.getItems();
         items.forEach(function (item) {
             _this.drawPoint(item.x, item.y, item.r, item.hit);
         });

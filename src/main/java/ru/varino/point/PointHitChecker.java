@@ -1,6 +1,7 @@
 package ru.varino.point;
 
 import lombok.RequiredArgsConstructor;
+import ru.varino.models.Point;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -15,7 +16,6 @@ public class PointHitChecker {
     public boolean isHit() {
         return isInsideEllipse() && !isInsideAnyCutCircle();
     }
-
 
     private boolean isInsideEllipse() {
         BigDecimal x = point.getX();

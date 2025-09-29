@@ -72,15 +72,8 @@ export default class SvgManager {
         $("svg").append(circle);
     }
 
-    public initializePointsDrawOnStart(): void {
-        jQuery(() => {
-            this.redrawPoints();
-        })
 
-
-    }
-    public redrawPoints(): void {
-        const items = this.resultTableManager.getItems();
+    public redrawPoints(items): void {
         items.forEach((item) => {
             this.drawPoint(item.x, item.y, item.r, item.hit)
         });

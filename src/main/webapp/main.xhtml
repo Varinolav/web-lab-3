@@ -4,9 +4,11 @@
 
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:p="http://primefaces.org/ui">
-<head>
+
+<h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Лабораторная №3</title>
@@ -15,21 +17,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
           rel="stylesheet"></link>
     <link rel="stylesheet" href="resources/css/style.css"></link>
+    <h:outputScript src="js/svg.js"></h:outputScript>
     <h:outputStylesheet name="css/style.css"/>
     <h:outputScript src="jquery.min.js"></h:outputScript>
-    <h:outputScript src="bundle.js"></h:outputScript>
-</head>
+</h:head>
 <body>
 <div class="wrap">
     <header class="header">
         <div class="header__top">
-            <h1>Лабораторная работа №3</h1>
-            <span class="badge">Вариант&nbsp;3009</span>
+            <div class="header__left">
+                <h1>Лабораторная работа №3</h1>
+                <span class="badge">Вариант&nbsp;3009</span>
+            </div>
+            <h:link value="На главную" outcome="goIndex" styleClass="check-btn" style="width: auto;"/>
         </div>
         <p class="subtitle">Павленко Иван Дмитриевич · P3217</p>
     </header>
 
     <h:form id="pointForm">
+        <h:inputHidden id="currentPage" value="#{paginator.currentPage}"/>
         <main class="content">
             <!-- GRAPH -->
             <section class="graph card" aria-label="График">
@@ -101,6 +107,7 @@
                         <circle id="pointer" r="3" cx="150" cy="150" visibility="hidden"></circle>
                     </svg>
                 </div>
+                <f:ajax execute="@form" render="result-table pagination currentPage prev-btn next-btn drawPoints"/>
             </section>
 
             <!-- CONTROLS -->
@@ -110,32 +117,32 @@
                 <div class="field">
                     <div class="label"><strong>X</strong></div>
                     <div class="buttons-group">
-                        <h:commandButton value="-5" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="-5"/>
+                        <h:commandButton value="-5" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(-5)}"/>
                         </h:commandButton>
-                        <h:commandButton value="-4" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="-4"/>
+                        <h:commandButton value="-4" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(-4)}"/>
                         </h:commandButton>
-                        <h:commandButton value="-3" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="-3"/>
+                        <h:commandButton value="-3" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(-3)}"/>
                         </h:commandButton>
-                        <h:commandButton value="-2" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="-2"/>
+                        <h:commandButton value="-2" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(-2)}"/>
                         </h:commandButton>
-                        <h:commandButton value="-1" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="-1"/>
+                        <h:commandButton value="-1" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(-1)}"/>
                         </h:commandButton>
-                        <h:commandButton value="0" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="0"/>
+                        <h:commandButton value="0" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(0)}"/>
                         </h:commandButton>
-                        <h:commandButton value="1" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="1"/>
+                        <h:commandButton value="1" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(1)}"/>
                         </h:commandButton>
-                        <h:commandButton value="2" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="2"/>
+                        <h:commandButton value="2" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(2)}"/>
                         </h:commandButton>
-                        <h:commandButton value="3" action="#{pointBean.setX}" styleClass="input-btn">
-                            <f:param name="xValue" value="3"/>
+                        <h:commandButton value="3" type="button" styleClass="input-btn">
+                            <f:ajax listener="#{pointBean.setX(3)}"/>
                         </h:commandButton>
                     </div>
                 </div>
@@ -146,7 +153,7 @@
                         <h:inputText id="y-input" value="#{pointBean.y}"
                                      styleClass="y-input"
                                      placeholder="От -3 до 5"
-                                     validator="#{pointBean.validateY}"/>
+                                     validator="#{pointValidator.validateY}"/>
                         <h:message for="y-input" styleClass="error-message"/>
                     </div>
                 </div>
@@ -155,18 +162,20 @@
                     <div class="label"><strong>R</strong></div>
                     <div class="radio-group">
                         <h:selectOneRadio id="r-radio" value="#{pointBean.r}">
-                            <f:selectItem itemValue="1" itemLabel="1"  styleClass="input-radio"/>
-                            <f:selectItem itemValue="2" itemLabel="2"  styleClass="input-radio"/>
-                            <f:selectItem itemValue="3" itemLabel="3"  styleClass="input-radio"/>
-                            <f:selectItem itemValue="4" itemLabel="4"  styleClass="input-radio"/>
-                            <f:selectItem itemValue="5" itemLabel="5"  styleClass="input-radio"/>
+                            <f:selectItem itemValue="1" itemLabel="1" styleClass="input-radio"/>
+                            <f:selectItem itemValue="2" itemLabel="2" styleClass="input-radio"/>
+                            <f:selectItem itemValue="3" itemLabel="3" styleClass="input-radio"/>
+                            <f:selectItem itemValue="4" itemLabel="4" styleClass="input-radio"/>
+                            <f:selectItem itemValue="5" itemLabel="5" styleClass="input-radio"/>
                         </h:selectOneRadio>
                     </div>
                 </div>
 
                 <div class="actions">
-                    <h:commandButton value="Проверить" action="#{pointService.checkPoint}"
-                                     styleClass="check-btn"/>
+                    <h:commandButton value="Проверить" action="#{pointService.savePoint(pointBean)}"
+                                     styleClass="check-btn">
+                    <f:ajax execute="@form" render="drawPoints result-table pagination currentPage prev-btn next-btn"/>
+                    </h:commandButton>
                 </div>
             </aside>
         </main>
@@ -188,30 +197,43 @@
                     #{point.r}
                 </h:column>
                 <h:column>
-                    <f:facet name="header">Попал?</f:facet>
-                    #{point.hit ? 'Да' : 'Нет'}
+                    <f:facet name="header">Результат</f:facet>
+                    <span class="#{point.hit ? 'hit' : 'miss'}">
+                        #{point.hit ? 'Попадание' : 'Промах'}
+                    </span>
                 </h:column>
                 <h:column>
                     <f:facet name="header">Время</f:facet>
-                    #{point.time}
+                    #{point.formattedTime}
                 </h:column>
             </h:dataTable>
 
-            <div class="pagination">
+            <div class="pagination" id="pagination">
                 <h:commandButton id="prev-btn" value="Предыдущая"
-                                 action="#{pointService.previousPage}"
-                                 styleClass="pagination-btn #{pointService.firstPage ? 'disabled' : ''}"
-                                 disabled="#{pointService.firstPage}"/>
+                                 action="#{paginator.previousPage()}"
+                                 styleClass="pagination-btn #{paginator.isFirstPage() ? 'disabled' : ''}"
+                                 disabled="#{paginator.isFirstPage()}">
+                    <f:ajax render="result-table pagination currentPage prev-btn next-btn"/>
+                </h:commandButton>
                 <h:commandButton id="next-btn" value="Следующая"
-                                 action="#{pointService.nextPage}"
-                                 styleClass="pagination-btn #{pointService.lastPage ? 'disabled' : ''}"
-                                 disabled="#{pointService.lastPage}"/>
+                                 action="#{paginator.nextPage(resultsBean.resultsCount)}"
+                                 styleClass="pagination-btn #{paginator.isLastPage(resultsBean.resultsCount) ? 'disabled' : ''}"
+                                 disabled="#{paginator.isLastPage(resultsBean.resultsCount)}">
+                    <f:ajax render="result-table pagination currentPage prev-btn next-btn"/>
+                </h:commandButton>
                 <h:commandButton id="clear-btn" value="Очистить"
-                                 action="#{pointService.clearPoints}"
-                                 styleClass="pagination-btn"/>
+                                 action="#{pointService.clearPoints()}"
+                                 styleClass="pagination-btn">
+                    <f:ajax render="result-table pagination currentPage prev-btn next-btn"/>
+                </h:commandButton>
             </div>
         </section>
     </h:form>
 </div>
+
+
 </body>
+
+ 
+
 </html>

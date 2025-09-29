@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 @Entity
@@ -17,6 +19,8 @@ import java.util.Date;
 @SessionScoped
 @Table(name = "points")
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Point implements Serializable {
     @Id()
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,8 +37,12 @@ public class Point implements Serializable {
     private BigDecimal r;
 
     @Column(nullable = false)
-    private Date time;
+    private LocalDateTime time;
 
     @Column(nullable = false)
     private boolean hit;
+
+    public String getFormattedTime() {
+        return time.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
+    }
 }
