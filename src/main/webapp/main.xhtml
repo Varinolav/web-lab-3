@@ -41,7 +41,7 @@
             <section class="graph card" aria-label="График">
                 <div class="graph__frame">
                     <svg width="500" height="500" xmlns="http://www.w3.org/2000/svg" role="img"
-                         aria-label="Система координат">
+                         aria-label="Система координат" id="svg">
                         <defs>
                             <linearGradient id="gradArea" x1="0" y1="0" x2="1" y2="1">
                                 <stop offset="0%" stop-color="#60a5fa"></stop>
@@ -107,7 +107,6 @@
                         <circle id="pointer" r="3" cx="150" cy="150" visibility="hidden"></circle>
                     </svg>
                 </div>
-                <f:ajax execute="@form" render="result-table pagination currentPage prev-btn next-btn drawPoints"/>
             </section>
 
             <!-- CONTROLS -->
@@ -231,9 +230,38 @@
     </h:form>
 </div>
 
+<h:outputScript>
+    window.addEventListener("load", function () {
+        const hiddenPoints = document.getElementById('hiddenPoints');
+        drawPoints(hiddenPoints.value);
+    });
+
+    function drawPoint(x, y, r, result) {
+
+        const svgCenterX = 250;
+        const svgCenterY = 250;
+
+        const coordinateX = svgCenterX + parseFloat(x) / parseFloat(r) * 100;
+        const coordinateY = svgCenterY - parseFloat(y) / parseFloat(r) * 100;
+
+        let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", coordinateX.toString());
+        circle.setAttribute("cy", coordinateY.toString());
+        circle.setAttribute("r", "3");
+        let success = result ? "pointer__success" : "pointer__failure";
+        circle.setAttribute("class", success);
+        document.getElementById("svg").append(circle);
+    }
+
+
+    function drawPoints(items) {
+        for (item in items) {
+            drawPoint(item.x, item.y, item.r, item.hit);
+        }
+    }
+</h:outputScript>
+<h:inputHidden id="hiddenPoints" value="#{resultsBean.allPointsAsJson}" />
+
 
 </body>
-
- 
-
 </html>
