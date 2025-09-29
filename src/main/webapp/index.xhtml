@@ -7,15 +7,25 @@
 
 <h:head>
     <title>Лабораторная №3</title>
-    <h:outputStylesheet name="style.css"/>
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+          rel="stylesheet"></link>
+    <h:outputStylesheet library="css" name="style.css"/>
 </h:head>
 <h:body>
-    <header>
-        <h2>Павленко Иван Дмитриевич <br/> P3217 Лабораборная Работа №3 Вариант 3009
-        </h2>
-    </header>
-    <h:link value="На основную страницу" outcome="goMain"/>
-</h:body>
+    <div class="wrap">
+        <header class="header">
+            <div class="header__top">
+                <h1 class="header__top h1">Лабораторная работа №3</h1>
+                <span class="badge">Вариант 3009</span>
+            </div>
+            <p class="subtitle">Павленко Иван Дмитриевич · P3217</p>
+        </header>
 
+        <main class="content" style="display: flex; justify-content: center; align-items: center; min-height: 50vh;">
+            <div class="card" style="padding: 2rem; text-align: center;">
+                <h:link value="На основную страницу" outcome="goMain" styleClass="check-btn" style="width: auto;"/>
+            </div>
+        </main>
+    </div>
+</h:body>
 </html>

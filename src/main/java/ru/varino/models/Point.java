@@ -4,7 +4,9 @@ package ru.varino.models;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Named;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -31,8 +33,8 @@ public class Point implements Serializable {
     private BigDecimal r;
 
     @Column(nullable = false)
-    private Date date;
+    private Date time;
 
     @Column(nullable = false)
-    private boolean result;
+    private boolean hit;
 }
