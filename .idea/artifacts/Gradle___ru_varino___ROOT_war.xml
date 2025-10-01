@@ -1,5 +1,5 @@
 <component name="ArtifactManager">
-  <artifact type="war" external-system-id="GRADLE" name="Gradle : ru.varino : app.war">
+  <artifact type="war" external-system-id="GRADLE" name="Gradle : ru.varino : ROOT.war">
     <output-path>$PROJECT_DIR$/build/libs</output-path>
     <properties id="gradle-properties">
       <options external-project-path="$PROJECT_DIR$">
@@ -7,8 +7,8 @@
         <cleanTaskPath>:cleanWar</cleanTaskPath>
       </options>
     </properties>
-    <root id="archive" name="app.war">
-      <element id="artifact" artifact-name="Gradle : ru.varino : app.war (exploded)" />
+    <root id="archive" name="ROOT.war">
+      <element id="artifact" artifact-name="Gradle : ru.varino : ROOT.war (exploded)" />
     </root>
   </artifact>
 </component>

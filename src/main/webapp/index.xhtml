@@ -23,9 +23,32 @@
 
         <main class="content" style="display: flex; justify-content: center; align-items: center; min-height: 50vh;">
             <div class="card" style="padding: 2rem; text-align: center;">
+                <div id="clock" class="clock" style="font-size: 2rem; font-weight: 600; margin-bottom: 1.5rem;"></div>
                 <h:link value="На основную страницу" outcome="goMain" styleClass="check-btn" style="width: auto;"/>
             </div>
         </main>
     </div>
+    <h:outputScript>
+        function updateClock() {
+            const clockElement = document.getElementById('clock');
+            if (!clockElement) {
+                return;
+            }
+
+            const now = new Date();
+            const formatted = now.toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            clockElement.textContent = formatted;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateClock();
+            setInterval(updateClock, 1000);
+        });
+    </h:outputScript>
 </h:body>
 </html>

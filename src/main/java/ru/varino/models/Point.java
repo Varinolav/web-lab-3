@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
@@ -43,6 +44,6 @@ public class Point implements Serializable {
     private boolean hit;
 
     public String getFormattedTime() {
-        return time.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
+        return time.plusHours(3).format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
     }
 }

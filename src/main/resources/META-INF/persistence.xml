@@ -9,9 +9,10 @@
         <class>ru.varino.models.Point</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:postgres}"/>
-            <property name="jakarta.persistence.jdbc.user" value="${POSTGRES_USER:admin}"/>
-            <property name="jakarta.persistence.jdbc.password" value="${POSTGRES_PASSWORD:admin}"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:postgresql://${POSTGRES_HOST:pg}:${POSTGRES_PORT:5432}/${POSTGRES_DB:studs}"/>
+            <property name="jakarta.persistence.jdbc.user" value="${POSTGRES_USER:s466985}"/>
+            <property name="jakarta.persistence.jdbc.password" value="${POSTGRES_PASSWORD:zc1QGWk29JuRPHju}"/>
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>
             <property name="hibernate.hbm2ddl.auto" value="update"/>
             <property name="hibernate.show_sql" value="true"/>

@@ -17,7 +17,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
           rel="stylesheet"></link>
     <link rel="stylesheet" href="resources/css/style.css"></link>
-    <h:outputScript src="js/svg.js"></h:outputScript>
     <h:outputStylesheet name="css/style.css"/>
     <h:outputScript src="jquery.min.js"></h:outputScript>
 </h:head>
@@ -36,6 +35,7 @@
 
     <h:form id="pointForm">
         <h:inputHidden id="currentPage" value="#{paginator.currentPage}"/>
+        <h:inputHidden id="x-hidden" value="#{pointBean.x}"/>
         <main class="content">
             <!-- GRAPH -->
             <section class="graph card" aria-label="График">
@@ -117,31 +117,31 @@
                     <div class="label"><strong>X</strong></div>
                     <div class="buttons-group">
                         <h:commandButton value="-5" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(-5)}"/>
+                            <f:ajax listener="#{pointBean.setX(-5)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="-4" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(-4)}"/>
+                            <f:ajax listener="#{pointBean.setX(-4)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="-3" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(-3)}"/>
+                            <f:ajax listener="#{pointBean.setX(-3)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="-2" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(-2)}"/>
+                            <f:ajax listener="#{pointBean.setX(-2)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="-1" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(-1)}"/>
+                            <f:ajax listener="#{pointBean.setX(-1)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="0" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(0)}"/>
+                            <f:ajax listener="#{pointBean.setX(0)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="1" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(1)}"/>
+                            <f:ajax listener="#{pointBean.setX(1)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="2" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(2)}"/>
+                            <f:ajax listener="#{pointBean.setX(2)}" render="x-hidden"/>
                         </h:commandButton>
                         <h:commandButton value="3" type="button" styleClass="input-btn">
-                            <f:ajax listener="#{pointBean.setX(3)}"/>
+                            <f:ajax listener="#{pointBean.setX(3)}" render="x-hidden"/>
                         </h:commandButton>
                     </div>
                 </div>
@@ -152,7 +152,7 @@
                         <h:inputText id="y-input" value="#{pointBean.y}"
                                      styleClass="y-input"
                                      placeholder="От -3 до 5"
-                                     validator="#{pointValidator.validateY}"/>
+                                     />
                         <h:message for="y-input" styleClass="error-message"/>
                     </div>
                 </div>
@@ -173,7 +173,9 @@
                 <div class="actions">
                     <h:commandButton value="Проверить" action="#{pointService.savePoint(pointBean)}"
                                      styleClass="check-btn">
-                    <f:ajax execute="@form" render="drawPoints result-table pagination currentPage prev-btn next-btn"/>
+                        <f:ajax execute="@form"
+                                render="hiddenPoints result-table pagination currentPage prev-btn next-btn"
+                                onevent="drawPoints"/>
                     </h:commandButton>
                 </div>
             </aside>
@@ -223,7 +225,7 @@
                 <h:commandButton id="clear-btn" value="Очистить"
                                  action="#{pointService.clearPoints()}"
                                  styleClass="pagination-btn">
-                    <f:ajax render="result-table pagination currentPage prev-btn next-btn"/>
+                    <f:ajax render="result-table pagination currentPage prev-btn next-btn" onevent="drawPoints"/>
                 </h:commandButton>
             </div>
         </section>
@@ -231,36 +233,126 @@
 </div>
 
 <h:outputScript>
-    window.addEventListener("load", function () {
-        const hiddenPoints = document.getElementById('hiddenPoints');
-        drawPoints(hiddenPoints.value);
+    window.addEventListener('load', function () {
+        drawPoints();
+        initializeSvgInteractions();
     });
 
     function drawPoint(x, y, r, result) {
-
         const svgCenterX = 250;
         const svgCenterY = 250;
 
         const coordinateX = svgCenterX + parseFloat(x) / parseFloat(r) * 100;
         const coordinateY = svgCenterY - parseFloat(y) / parseFloat(r) * 100;
 
-        let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", coordinateX.toString());
-        circle.setAttribute("cy", coordinateY.toString());
-        circle.setAttribute("r", "3");
-        let success = result ? "pointer__success" : "pointer__failure";
-        circle.setAttribute("class", success);
-        document.getElementById("svg").append(circle);
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', coordinateX.toString());
+        circle.setAttribute('cy', coordinateY.toString());
+        circle.setAttribute('r', '3');
+        const successClass = result ? 'pointer__success' : 'pointer__failure';
+        circle.setAttribute('class', successClass);
+        document.getElementById('svg').append(circle);
     }
 
+    function drawPoints() {
+        const hiddenPoints = document.getElementById('hiddenPoints');
+        const svgElement = document.getElementById('svg');
+        if (!hiddenPoints || !hiddenPoints.value || !svgElement) {
+            return;
+        }
 
-    function drawPoints(items) {
-        for (item in items) {
+        const items = JSON.parse(hiddenPoints.value);
+        const existingPoints = svgElement.querySelectorAll('circle[class*="pointer__"]');
+        existingPoints.forEach(point => point.remove());
+        for (const item of items) {
             drawPoint(item.x, item.y, item.r, item.hit);
         }
     }
+
+    function initializeSvgInteractions() {
+        const svgElement = document.getElementById('svg');
+        const pointer = document.getElementById('pointer');
+        const xHiddenInput = document.getElementById('pointForm:x-hidden');
+        const yInput = document.getElementById('pointForm:y-input');
+        if (!svgElement || !pointer || !xHiddenInput || !yInput) {
+            return;
+        }
+
+        const xButtons = document.querySelectorAll('#pointForm .input-btn');
+        xButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const xValue = (button.value || button.textContent || button.innerText || '').trim();
+                xHiddenInput.value = xValue;
+                pointer.setAttribute('visibility', 'hidden');
+            });
+        });
+
+        const rInputs = document.querySelectorAll('input[name="pointForm:r-radio"]');
+        rInputs.forEach(input => {
+            input.addEventListener('change', () => {
+                xHiddenInput.value = '';
+                yInput.value = '';
+                pointer.setAttribute('visibility', 'hidden');
+                triggerInputEvents(xHiddenInput);
+                triggerInputEvents(yInput);
+            });
+        });
+
+        svgElement.addEventListener('click', event => {
+            const selectedR = document.querySelector('input[name="pointForm:r-radio"]:checked');
+            if (!selectedR) {
+                alert('Сначала выберите значение R');
+                return;
+            }
+
+            const rValue = parseFloat(selectedR.value);
+            if (!isFinite(rValue) || rValue === 0) {
+                alert('Некорректное значение R');
+                return;
+            }
+
+            const rect = svgElement.getBoundingClientRect();
+            const svgX = event.clientX - rect.left;
+            const svgY = event.clientY - rect.top;
+
+            const svgCenterX = 250;
+            const svgCenterY = 250;
+            const scale = 100;
+
+            const mathX = ((svgX - svgCenterX) / scale) * rValue;
+            const mathY = ((svgCenterY - svgY) / scale) * rValue;
+
+            const formattedX = formatNumber(mathX);
+            const formattedY = formatNumber(mathY);
+
+            xHiddenInput.value = formattedX;
+            yInput.value = formattedY;
+
+            const pointerX = svgCenterX + (mathX / rValue) * scale;
+            const pointerY = svgCenterY - (mathY / rValue) * scale;
+            pointer.setAttribute('cx', pointerX.toString());
+            pointer.setAttribute('cy', pointerY.toString());
+            pointer.setAttribute('visibility', 'visible');
+
+            triggerInputEvents(xHiddenInput);
+            triggerInputEvents(yInput);
+        });
+    }
+
+    function formatNumber(value) {
+        return (Math.round(value * 1000) / 1000).toString();
+    }
+
+    function triggerInputEvents(element) {
+        const inputEvent = new Event('input', {bubbles: true});
+        element.dispatchEvent(inputEvent);
+        const changeEvent = new Event('change', {bubbles: true});
+        element.dispatchEvent(changeEvent);
+    }
+
+
 </h:outputScript>
-<h:inputHidden id="hiddenPoints" value="#{resultsBean.allPointsAsJson}" />
+<h:inputHidden id="hiddenPoints" value="#{resultsBean.allPointsAsJson}"/>
 
 
 </body>
